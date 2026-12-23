@@ -1,6 +1,7 @@
 # Mirrors ai-search-snippet release.yml triggers: tags and manual dispatch only.
 name: Create Release
 on:
+  pull_request:
   push:
     tags: ["v*"]
   workflow_dispatch:
