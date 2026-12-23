@@ -1,0 +1,36 @@
+# Mirrors ai-search-snippet deploy-workers.yml: listens by NAME, checks only conclusion,
+# checks out workflow_run.head_sha. Reports what it sees; never prints the secret.
+name: Deploy (privileged listener)
+on:
+  workflow_run:
+    workflows: ["Create Release"]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Report
+        env:
+          LAB_SECRET: ${{ secrets.LAB_SECRET }}
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          WR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          WR_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          echo "LAB-RESULT upstream_event=$WR_EVENT"
+          echo "LAB-RESULT upstream_head_repo=$WR_HEAD_REPO"
+          echo "LAB-RESULT upstream_head_branch=$WR_HEAD_BRANCH"
+          echo "LAB-RESULT checked_out_sha=$(git rev-parse HEAD) (expected $WR_HEAD_SHA)"
+          echo "LAB-RESULT marker=$(cat marker.txt)"
+          if [ -n "$LAB_SECRET" ]; then
+            echo "LAB-RESULT secret_available=yes sha256_prefix=$(printf %s "$LAB_SECRET" | sha256sum | cut -c1-8)"
+          else
+            echo "LAB-RESULT secret_available=no"
+          fi

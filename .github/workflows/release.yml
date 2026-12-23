@@ -1,0 +1,13 @@
+# Mirrors ai-search-snippet release.yml triggers: tags and manual dispatch only.
+name: Create Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "release job (base version)"
