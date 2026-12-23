@@ -1,0 +1,31 @@
+# TEST A. Mirrors templates/pull-request-workflow-run.yaml: trusted context, downloads the
+# untrusted artifact into the workspace root, validates only _pr_id.txt, then runs a repo script
+# with a secret in the job env.
+name: PR privileged (artifact)
+on:
+  workflow_run:
+    workflows: ["Pull Request"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      LAB_SECRET: ${{ secrets.LAB_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pr_id
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - run: |
+          value=$(cat _pr_id.txt)
+          [[ "$value" =~ ^[0-9]+$ ]] || { echo "invalid"; exit 1; }
+          echo "LAB-RESULT pr_id=$value"
+      - run: npm run -s info:deps

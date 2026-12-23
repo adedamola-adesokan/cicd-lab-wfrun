@@ -1,0 +1,21 @@
+# TEST C. Mirrors the CICD-205 pattern: workflow_run listener filtered to branches: [main].
+name: Release listener (main only)
+on:
+  workflow_run:
+    workflows: ["Create Release"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          LAB_SECRET: ${{ secrets.LAB_SECRET }}
+          WR_EVENT: ${{ github.event.workflow_run.event }}
+          WR_HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          WR_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          echo "LAB-RESULT fired_for event=$WR_EVENT head_repo=$WR_HEAD_REPO head_branch=$WR_HEAD_BRANCH"
+          [ -n "$LAB_SECRET" ] && echo "LAB-RESULT secret_available=yes sha256_prefix=$(printf %s "$LAB_SECRET" | sha256sum | cut -c1-8)" || echo "LAB-RESULT secret_available=no"

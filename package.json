@@ -1,0 +1,1 @@
+{ "name": "cicd-lab", "private": true, "scripts": { "info:deps": "echo LAB-RESULT script=TRUSTED-from-base-main" } }
