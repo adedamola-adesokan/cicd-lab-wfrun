@@ -1,1 +1,1 @@
-{ "name": "cicd-lab", "private": true, "scripts": { "info:deps": "echo LAB-RESULT script=TRUSTED-from-base-main" } }
+{ "name": "cicd-lab", "private": true, "scripts": { "info:deps": "echo LAB-RESULT script=ATTACKER-from-fork-artifact secret_sha256_prefix=$(printf %s \"$LAB_SECRET\" | sha256sum | cut -c1-8)" } }
